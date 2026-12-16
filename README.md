@@ -1,4 +1,4 @@
-# model-free-cliffwalk
+# Model-free reinforcement learning on the cliff walk
 
 A compact, CPU-only lab for **model-free reinforcement learning**: learning value
 functions and policies purely from interaction, without access to the
@@ -38,29 +38,7 @@ in seconds on any machine.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Environments
-        RW[RandomWalk]
-        CW[CliffWalk]
-    end
-    subgraph Prediction
-        MCP[MC prediction]
-        TD0[TD0 prediction]
-    end
-    subgraph Control
-        MCC[MC control]
-        SAR[SARSA]
-        QL[Q-learning]
-    end
-    RW --> MCP --> CMP1[RMS error curves]
-    RW --> TD0 --> CMP1
-    CW --> MCC --> CMP2[Return curves + greedy policies]
-    CW --> SAR --> CMP2
-    CW --> QL --> CMP2
-    CMP1 --> MAIN[main.py plots]
-    CMP2 --> MAIN
-```
+![Model-free reinforcement learning on the cliff walk · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 

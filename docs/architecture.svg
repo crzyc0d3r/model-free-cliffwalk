@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="682" height="1059" viewBox="0 0 682 1059" role="img" aria-labelledby="title description">
+  <title id="title">Model-free reinforcement learning on the cliff walk · Architecture and data flow</title>
+  <desc id="description">RandomWalk → MC prediction. MC prediction → RMS error curves. RandomWalk → TD0 prediction. TD0 prediction → RMS error curves. CliffWalk → MC control. MC control → Return curves + greedy policies. CliffWalk → SARSA. SARSA → Return curves + greedy policies. CliffWalk → Q-learning. Q-learning → Return curves + greedy policies. RMS error curves → main.py plots. Return curves + greedy policies → main.py plots.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+    <g id="i-target" class="glyph"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="4" fill="currentColor"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="680" height="1057" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="8" y="8.02" width="234" height="400.99" rx="17"/>
+    <rect class="panel" x="167" y="417.01" width="214" height="375.99" rx="17"/>
+    <rect class="panel" x="250" y="146.02" width="246" height="262.99" rx="17"/>
+    <g class="gray"><path d="M221.98,125.94 C238.21,131.3 254.47,137.91 269,146.02 293.03,159.42 316.04,179.4 334.27,197.58" class="edge-bg"/><path d="M221.98,125.94 C238.21,131.3 254.47,137.91 269,146.02 293.03,159.42 316.04,179.4 334.27,197.58" class="edge"/><polygon class="arrow" points="336.8,195.02 341.41,204.91 331.64,200.05"/></g>
+    <g class="gray"><path d="M442.59,276.35 C460.35,288.08 477.62,302.94 489,321.01 516.21,364.2 520.95,423.6 520.33,464.63" class="edge-bg"/><path d="M442.59,276.35 C460.35,288.08 477.62,302.94 489,321.01 516.21,364.2 520.95,423.6 520.33,464.63" class="edge"/><polygon class="arrow" points="523.94,464.74 520.01,474.93 516.73,464.52"/></g>
+    <g class="gray"><path d="M158.19,138.34 C202.55,182.88 281.23,261.88 330.06,310.9" class="edge-bg"/><path d="M158.19,138.34 C202.55,182.88 281.23,261.88 330.06,310.9" class="edge"/><polygon class="arrow" points="332.52,308.26 337.23,318.1 327.41,313.34"/></g>
+    <g class="gray"><path d="M403.89,389.48 C425.15,412.51 453.6,443.33 476.65,468.3" class="edge-bg"/><path d="M403.89,389.48 C425.15,412.51 453.6,443.33 476.65,468.3" class="edge"/><polygon class="arrow" points="479.15,465.69 483.49,475.71 473.85,470.58"/></g>
+    <g class="gray"><path d="M171.89,389.48 C190.99,412.4 216.54,443.05 237.29,467.96" class="edge-bg"/><path d="M171.89,389.48 C190.99,412.4 216.54,443.05 237.29,467.96" class="edge"/><polygon class="arrow" points="239.81,465.35 243.64,475.58 234.28,469.97"/></g>
+    <g class="gray"><path d="M319.63,547.48 C334.21,560.06 349.32,575.39 360,592.01 388.5,636.34 387.9,652.92 396,705 402.01,743.65 404.74,754.88 396,793 395.11,796.88 393.95,800.8 392.59,804.68" class="edge-bg"/><path d="M319.63,547.48 C334.21,560.06 349.32,575.39 360,592.01 388.5,636.34 387.9,652.92 396,705 402.01,743.65 404.74,754.88 396,793 395.11,796.88 393.95,800.8 392.59,804.68" class="edge"/><polygon class="arrow" points="396.04,805.76 388.85,813.98 389.35,803.07"/></g>
+    <g class="gray"><path d="M142.13,389.17 C141.38,429.3 145.09,497.62 174,547.01 181.91,560.52 193.13,572.57 205.19,582.92" class="edge-bg"/><path d="M142.13,389.17 C141.38,429.3 145.09,497.62 174,547.01 181.91,560.52 193.13,572.57 205.19,582.92" class="edge"/><polygon class="arrow" points="207.12,579.84 212.88,589.1 202.6,585.46"/></g>
+    <g class="gray"><path d="M331.35,660.34 C346.79,672.29 361.5,687.27 370,705 384.62,735.53 383.37,773.7 378.6,803.9" class="edge-bg"/><path d="M331.35,660.34 C346.79,672.29 361.5,687.27 370,705 384.62,735.53 383.37,773.7 378.6,803.9" class="edge"/><polygon class="arrow" points="382.2,804.23 376.81,813.72 375.11,802.94"/></g>
+    <g class="gray"><path d="M137.67,389.21 C131.48,427.64 124.5,492.62 136,547.01 147.36,600.74 153.85,615.48 186,660 195.03,672.51 206.36,684.52 217.79,695.2" class="edge-bg"/><path d="M137.67,389.21 C131.48,427.64 124.5,492.62 136,547.01 147.36,600.74 153.85,615.48 186,660 195.03,672.51 206.36,684.52 217.79,695.2" class="edge"/><polygon class="arrow" points="220.09,692.42 225.33,701.98 215.26,697.78"/></g>
+    <g class="gray"><path d="M299.19,773.26 C307.82,783.82 317.54,795.71 326.84,807.09" class="edge-bg"/><path d="M299.19,773.26 C307.82,783.82 317.54,795.71 326.84,807.09" class="edge"/><polygon class="arrow" points="329.35,804.47 333.08,814.73 323.77,809.04"/></g>
+    <g class="gray"><path d="M524.48,547.27 C538.15,614.91 561.98,772.4 519,894 514.79,905.93 507.89,917.37 500.17,927.63" class="edge-bg"/><path d="M524.48,547.27 C538.15,614.91 561.98,772.4 519,894 514.79,905.93 507.89,917.37 500.17,927.63" class="edge"/><polygon class="arrow" points="502.97,929.9 493.69,935.64 497.37,925.36"/></g>
+    <g class="gray"><path d="M395.22,894.34 C403.52,904.95 412.65,916.61 421.25,927.6" class="edge-bg"/><path d="M395.22,894.34 C403.52,904.95 412.65,916.61 421.25,927.6" class="edge"/><polygon class="arrow" points="424.03,925.3 427.54,935.63 418.35,929.74"/></g>
+    <rect fill="var(--cluster)" x="52.5" y="12.02" width="145" height="34" rx="8"/><text x="125" y="34.62" class="head">Environments</text>
+    <rect fill="var(--cluster)" x="315" y="150.02" width="116" height="34" rx="8"/><text x="373" y="172.62" class="head">Prediction</text>
+    <rect fill="var(--cluster)" x="227" y="421.01" width="94" height="34" rx="8"/><text x="274" y="443.61" class="head">Control</text>
+    <g class="ink"><rect class="node" x="28.5" y="70.02" width="193" height="68" rx="14"/><circle class="well" cx="59.5" cy="104.02" r="20"/><use xlink:href="#i-doc" transform="translate(46.3,90.82) scale(.55)"/><text x="146" y="110.02" class="main">RandomWalk</text></g>
+    <g class="ink"><rect class="node" x="66.5" y="321.01" width="155" height="68" rx="14"/><circle class="well" cx="97.5" cy="355.01" r="20"/><use xlink:href="#i-doc" transform="translate(84.3,341.81) scale(.55)"/><text x="165" y="361.01" class="main">CliffWalk</text></g>
+    <g class="violet"><rect class="node" x="273" y="208.01" width="200" height="68" rx="14"/><circle class="well" cx="304" cy="242.01" r="20"/><use xlink:href="#i-target" transform="translate(290.8,228.81) scale(.55)"/><text x="394" y="248.01" class="main">MC prediction</text></g>
+    <g class="violet"><rect class="node" x="270" y="321.01" width="206" height="68" rx="14"/><circle class="well" cx="301" cy="355.01" r="20"/><use xlink:href="#i-target" transform="translate(287.8,341.81) scale(.55)"/><text x="394" y="361.01" class="main">TD0 prediction</text></g>
+    <g class="blue"><rect class="node" x="187.5" y="479.01" width="173" height="68" rx="14"/><circle class="well" cx="218.5" cy="513.01" r="20"/><use xlink:href="#i-stack" transform="translate(205.3,499.81) scale(.55)"/><text x="295" y="519.01" class="main">MC control</text></g>
+    <g class="blue"><rect class="node" x="200" y="592" width="146" height="68" rx="14"/><circle class="well" cx="231" cy="626" r="20"/><use xlink:href="#i-stack" transform="translate(217.8,612.8) scale(.55)"/><text x="294" y="632" class="main">SARSA</text></g>
+    <g class="violet"><rect class="node" x="187" y="705" width="170" height="68" rx="14"/><circle class="well" cx="218" cy="739" r="20"/><use xlink:href="#i-tune" transform="translate(204.8,725.8) scale(.55)"/><text x="293" y="745" class="main">Q-learning</text></g>
+    <g class="green"><rect class="node" x="404.5" y="479.01" width="225" height="68" rx="14"/><circle class="well" cx="435.5" cy="513.01" r="20"/><use xlink:href="#i-bars" transform="translate(422.3,499.81) scale(.55)"/><text x="538" y="519.01" class="main">RMS error curves</text></g>
+    <g class="blue"><rect class="node" x="226.5" y="818" width="279" height="76" rx="14"/><circle class="well" cx="257.5" cy="856" r="20"/><use xlink:href="#i-doc" transform="translate(244.3,842.8) scale(.55)"/><text x="387" y="850.5" class="main">Return curves + greedy</text><text x="387" y="873.5" class="main">policies</text></g>
+    <g class="ink"><rect class="node" x="359" y="939" width="194" height="68" rx="14"/><circle class="well" cx="390" cy="973" r="20"/><use xlink:href="#i-bars" transform="translate(376.8,959.8) scale(.55)"/><text x="477" y="979" class="main">main.py plots</text></g>
+  </g>
+</svg>
